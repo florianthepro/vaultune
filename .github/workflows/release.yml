@@ -1,4 +1,4 @@
-name: Verified Jellyfin 12.4 release
+name: Vaultune Jellyfin 12.4 preview release
 on:
   push:
     tags: ['v*.*.*.*']
@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" "release/Vaultune_${TAG#v}.zip" --title "Vaultune $TAG (Jellyfin 12.4)" --notes 'Jellyfin 12.4 startup smoke-test passed. Review README for feature limitations.'
+        run: gh release create "$TAG" "release/Vaultune_${TAG#v}.zip" --title "Vaultune $TAG (Jellyfin 12.4 Preview)" --notes 'Jellyfin 12.4 startup smoke-test passed. PREVIEW: features not end-to-end verified; use only on a test server.'
       - name: Update repository catalog
         env:
           TAG: ${{ github.ref_name }}

@@ -12,7 +12,9 @@ manifest = json.loads((root / 'meta.json').read_text())
 plugin = (root / 'Vaultune/Plugin.cs').read_text()
 assert manifest['guid'] in plugin
 assert 'IHasWebPages' in plugin
-assert 'not a production release' in (root / 'README.md').read_text()
+assert 'keine produktionsreife Umsetzung' in (root / 'README.md').read_text()
+assert (root / 'INSTALL.md').is_file()
+assert json.loads((root / 'manifest.json').read_text()) == []
 controller = (root / 'Vaultune/Api/VaultuneController.cs').read_text()
 assert '[Authorize]' in controller and '[Authorize(Policy="RequiresElevation")]' in controller
 assert 'SpotifyCallback' in controller and 'ConnectApple' in controller
