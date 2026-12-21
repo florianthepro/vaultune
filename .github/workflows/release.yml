@@ -1,0 +1,50 @@
+name: Verified Jellyfin 12.4 release
+on:
+  push:
+    tags: ['v*.*.*.*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Validate source
+        run: |
+          python tests/check_source.py
+          python tests/check_package.py
+          python tests/check_account_safety.py
+          bash tests/check_media_pipeline.sh
+      - name: Build and smoke-test against Jellyfin 12.4
+        run: bash tests/smoke_jellyfin_12_4.sh
+      - name: Prepare plugin release archive
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p release/plugin
+          dotnet publish Vaultune/Vaultune.csproj -c Release -o release/plugin
+          (cd release/plugin && zip -q -r "../Vaultune_${TAG#v}.zip" .)
+          test -s "release/Vaultune_${TAG#v}.zip"
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" "release/Vaultune_${TAG#v}.zip" --title "Vaultune $TAG (Jellyfin 12.4)" --notes 'Jellyfin 12.4 startup smoke-test passed. Review README for feature limitations.'
+      - name: Update repository catalog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          python tests/create_manifest.py "release/Vaultune_${TAG#v}.zip" "$TAG" manifest.json
+          git config user.name github-actions\[bot\]
+          git config user.email 41898282+github-actions\[bot\]@users.noreply.github.com
+          git add manifest.json
+          git commit -m "Update Vaultune catalog for $TAG" || exit 0
+          git push origin main

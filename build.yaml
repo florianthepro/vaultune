@@ -1,0 +1,11 @@
+name: Vaultune
+guid: bca119e4-61f7-48be-9e2b-774de8455c6b
+version: 0.1.0.0
+targetAbi: 12.4.0
+framework: net10.0
+owner: Florian Kutzer
+overview: Confirm-first external music source management for Jellyfin (development snapshot).
+description: Development snapshot: public playlist import and account metadata connectors are implemented but not integration-tested.
+category: Music
+artifacts:
+  - Jellyfin.Plugin.Vaultune.dll

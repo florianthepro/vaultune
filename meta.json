@@ -1,0 +1,12 @@
+{
+  "guid": "bca119e4-61f7-48be-9e2b-774de8455c6b",
+  "name": "Vaultune",
+  "description": "Development snapshot: public playlist import, account metadata connections and confirmation-first change tracking; not integration-tested.",
+  "overview": "Jellyfin music source tracking (development)",
+  "owner": "Florian Kutzer",
+  "category": "Music",
+  "version": "0.1.0.0",
+  "targetAbi": "12.4.0",
+  "status": "Active",
+  "autoUpdate": false
+}
