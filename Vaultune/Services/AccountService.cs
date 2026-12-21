@@ -88,8 +88,8 @@ public sealed class AccountService
         else if(service=="AppleMusic")
         {
             var account=_store.AccountSecret(userId,service)??throw new InvalidOperationException("Apple Music account is not connected.");
-            var developer=_protector.Unprotect(account.Value.Refresh);
-            var music=_protector.Unprotect(account.Value.Access);
+            var developer=_protector.Unprotect(account.Refresh);
+            var music=_protector.Unprotect(account.Access);
             var next="https://api.music.apple.com/v1/me/library/playlists?limit=100";
             for(var page=0;page<10;page++)
             {
@@ -135,7 +135,7 @@ public sealed class AccountService
         else if(service=="AppleMusic")
         {
             var account=_store.AccountSecret(userId,service)??throw new InvalidOperationException("Apple Music account is not connected.");
-            var developer=_protector.Unprotect(account.Value.Refresh);var music=_protector.Unprotect(account.Value.Access);
+            var developer=_protector.Unprotect(account.Refresh);var music=_protector.Unprotect(account.Access);
             var next="https://api.music.apple.com/v1/me/library/playlists/"+playlistId+"/tracks?limit=100";
             for(var page=0;page<10;page++)
             {
@@ -158,16 +158,16 @@ public sealed class AccountService
     private async Task<string> SpotifyAccessAsync(string userId,CancellationToken token)
     {
         var account=_store.AccountSecret(userId,"Spotify")??throw new InvalidOperationException("Spotify account is not connected.");
-        if(account.Value.Expires>DateTimeOffset.UtcNow.AddMinutes(1))return _protector.Unprotect(account.Value.Access);
+        if(account.Expires>DateTimeOffset.UtcNow.AddMinutes(1))return _protector.Unprotect(account.Access);
         var clientId=Plugin.Instance!.Configuration.SpotifyClientId;
         using var request=new HttpRequestMessage(HttpMethod.Post,"https://accounts.spotify.com/api/token")
-        {Content=new FormUrlEncodedContent(new Dictionary<string,string>{{"grant_type","refresh_token"},{"refresh_token",_protector.Unprotect(account.Value.Refresh)},{"client_id",clientId}})};
+        {Content=new FormUrlEncodedContent(new Dictionary<string,string>{{"grant_type","refresh_token"},{"refresh_token",_protector.Unprotect(account.Refresh)},{"client_id",clientId}})};
         using var response=await _http.SendAsync(request,token).ConfigureAwait(false);
         if(!response.IsSuccessStatusCode)throw new InvalidOperationException("Spotify token expired. Reconnect the account.");
         using var doc=JsonDocument.Parse(await response.Content.ReadAsStringAsync(token).ConfigureAwait(false));
         var access=doc.RootElement.GetProperty("access_token").GetString()!;
-        var refresh=doc.RootElement.TryGetProperty("refresh_token",out var r)?r.GetString()??_protector.Unprotect(account.Value.Refresh):_protector.Unprotect(account.Value.Refresh);
-        _store.SaveAccount(userId,"Spotify",account.Value.Name,_protector.Protect(access),_protector.Protect(refresh),DateTimeOffset.UtcNow.AddSeconds(doc.RootElement.GetProperty("expires_in").GetInt32()));
+        var refresh=doc.RootElement.TryGetProperty("refresh_token",out var r)?r.GetString()??_protector.Unprotect(account.Refresh):_protector.Unprotect(account.Refresh);
+        _store.SaveAccount(userId,"Spotify",account.Name,_protector.Protect(access),_protector.Protect(refresh),DateTimeOffset.UtcNow.AddSeconds(doc.RootElement.GetProperty("expires_in").GetInt32()));
         return access;
     }
     private async Task<string> SpotifyDisplayNameAsync(string token,CancellationToken ct)

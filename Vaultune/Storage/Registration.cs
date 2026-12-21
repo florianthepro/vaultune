@@ -14,7 +14,7 @@ public sealed class Registration : IPluginServiceRegistrator
     public void RegisterServices(IServiceCollection services, IServerApplicationHost applicationHost)
     {
         services.AddSingleton(sp => new VaultuneStore(Path.Combine(sp.GetRequiredService<IApplicationPaths>().DataPath, "plugins", "Vaultune")));
-        var keyDirectory=Path.Combine(applicationHost.ApplicationPaths.DataPath,"plugins","Vaultune","keys");
+        var keyDirectory=Path.Combine((Plugin.Instance?.DataFolderPath ?? throw new InvalidOperationException("Vaultune plugin is not initialized")),"plugins","Vaultune","keys");
         Directory.CreateDirectory(keyDirectory);
         services.AddDataProtection().SetApplicationName("Vaultune").PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
         services.AddHttpClient("VaultuneExternal",client=>client.Timeout=TimeSpan.FromSeconds(30));
