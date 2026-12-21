@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -6,6 +6,7 @@
     <AssemblyName>Jellyfin.Plugin.Vaultune</AssemblyName>
     <RootNamespace>Jellyfin.Plugin.Vaultune</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -16,3 +17,4 @@
   <ItemGroup><EmbeddedResource Include="Configuration/configPage.html" />
     <EmbeddedResource Include="Configuration/userPage.html" /></ItemGroup>
 </Project>
+
